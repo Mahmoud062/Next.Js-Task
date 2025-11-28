@@ -1,7 +1,27 @@
+"use client";
 import Link from "next/link";
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 export default function NavBar() {
+  const [auth, setAuth] = useState(false);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => {
+        setAuth(!!d.success);
+      })
+      .finally(() => setChecking(false));
+  }, []);
+
+  function handleLogout() {
+    // Remove cookie by setting expired
+    document.cookie = "token=; path=/; max-age=0";
+    setAuth(false);
+    window.location.href = "/login";
+  }
+
   return (
     <nav className="navbar navbar-expand-lg bg-body-tertiary">
       <div className="container-fluid">
@@ -41,11 +61,39 @@ export default function NavBar() {
                 Todo
               </Link>
             </li>
-            <li className="nav-item">
-              <Link className="nav-link" href="/signup">
-                Signup
-              </Link>
-            </li>
+            {!auth && !checking && (
+              <>
+                <li className="nav-item">
+                  <Link className="nav-link" href="/login">
+                    Login
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" href="/signup">
+                    Signup
+                  </Link>
+                </li>
+              </>
+            )}
+            {auth && (
+              <>
+                <li className="nav-item">
+                  <Link className="nav-link" href="/admin/users">
+                    Users
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" href="/todo/stats">
+                    Stats
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <button className="btn btn-link nav-link" onClick={handleLogout}>
+                    Logout
+                  </button>
+                </li>
+              </>
+            )}
             {/* <li className="nav-item">
               <Link className="nav-link" href="/csr">
                 CRS

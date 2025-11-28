@@ -8,7 +8,7 @@ const todoSchema = mongoose.Schema({
   },
   status: {
     type: String,
-    defaut: "todo",
+    default: "todo",
     enum: ["todo", "in progress", "completed"],
   },
 });

@@ -1,12 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Toast from "@/components/Toast";
 
 export default function Signup() {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -14,59 +16,92 @@ export default function Signup() {
 
   const handleSubmit = async (ev) => {
     ev.preventDefault();
-    const res = await fetch("api/user", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
+    setError("");
+    setSuccess("");
 
-    const data = await res.json();
-    console.log(res);
-    // router.push("/about");
+    if (form.password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message || "Signup failed");
+      } else {
+        setSuccess(data.message || "Signed up successfully");
+        setForm({ name: "", email: "", password: "" });
+        setTimeout(() => {
+          router.push("/todo");
+        }, 1200);
+      }
+    } catch (e) {
+      setError("Network error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div >
-      <h1 className="text-2xl font-bold mb-4 text-center">Sign Up</h1>
-
-      <form onSubmit={(e) => handleSubmit(e)} className="space-y-4">
-        <input
-          name="name"
-          type="text"
-          placeholder="Full Name"
-          className="w-full p-3 rounded border"
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          className="w-full p-3 rounded border"
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          className="w-full p-3 rounded border"
-          onChange={handleChange}
-          required
-        />
-
-        {error && <p className="text-red-500 text-sm">{error}</p>}
-        {success && <p className="text-green-600 text-sm">{success}</p>}
-
-        <button
-          type="submit"
-          className="w-full bg-blue-600 text-white p-3 rounded hover:bg-blue-700"
-        >
-          Sign Up
+    <div className="container py-4" style={{ maxWidth: 420 }}>
+      <h2 className="mb-3">Create Account</h2>
+      <form onSubmit={handleSubmit} className="d-grid gap-3">
+        <div>
+          <label className="form-label">Full Name</label>
+          <input
+            name="name"
+            type="text"
+            className="form-control"
+            placeholder="Full Name"
+            value={form.name}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div>
+          <label className="form-label">Email</label>
+          <input
+            name="email"
+            type="email"
+            className="form-control"
+            placeholder="Email"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div>
+          <label className="form-label">Password</label>
+          <input
+            name="password"
+            type="password"
+            className="form-control"
+            placeholder="Password (min 6 chars)"
+            value={form.password}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        {error && <div className="alert alert-danger py-2 mb-0">{error}</div>}
+        {success && <div className="alert alert-success py-2 mb-0">{success}</div>}
+        <button className="btn btn-primary" disabled={loading} type="submit">
+          {loading ? "Processing..." : "Sign Up"}
         </button>
       </form>
+      <Toast
+        message={error || success}
+        type={error ? "error" : success ? "success" : "info"}
+        onClose={() => {
+          if (success) setSuccess("");
+          if (error) setError("");
+        }}
+      />
     </div>
   );
 }

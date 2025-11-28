@@ -1,5 +1,6 @@
 import { dbConnection } from "@/app/_lib/dbconnection";
 import { todoModel } from "@/app/_lib/models/todo";
+import { activityModel } from "@/app/_lib/models/activity";
 import { validationSchema } from "./schema";
 
 dbConnection();
@@ -22,6 +23,15 @@ export async function POST(request) {
         return new Response(JSON.stringify({ message: "Invalid Data" }),{status:422});
     }
     const newtodo =await todoModel.create(todo);
+    try {
+      await activityModel.create({
+        todoId: newtodo._id,
+        action: "create",
+        from: null,
+        to: { title: newtodo.title, status: newtodo.status },
+        source: "api",
+      });
+    } catch {}
     return new Response(JSON.stringify({ data: newtodo }), { status: 201 });
   } catch (error) {
     return new Response(JSON.stringify({ message: "Error creating Todo" }));

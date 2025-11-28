@@ -1,9 +1,8 @@
-"use client";
 import { Roboto ,ABeeZee} from "next/font/google";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 import NavBar from "@/components/navbar";
-import { useEffect } from "react";
+import BootstrapClient from "@/components/BootstrapClient";
 
 const myFont = ABeeZee({
   subsets: ["latin"],
@@ -11,14 +10,12 @@ const myFont = ABeeZee({
 });
 
 export default function RootLayout({ children }) {
-  useEffect(() => {
-    import("bootstrap/dist/js/bootstrap.bundle");
-  }, []);
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${myFont.className}`}>
-        <NavBar></NavBar>
+        <NavBar />
         <div className="container mt-2">{children}</div>
+        <BootstrapClient />
       </body>
     </html>
   );
